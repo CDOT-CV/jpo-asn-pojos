@@ -23,6 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 
+import us.dot.its.jpo.asn.j2735.r2024.MessageFrame.MessageFrame;
 import us.dot.its.jpo.asn.runtime.types.Asn1Bitstring;
 import us.dot.its.jpo.asn.runtime.types.Asn1Boolean;
 import us.dot.its.jpo.asn.runtime.types.Asn1CharacterString;
@@ -250,7 +251,7 @@ public class Asn1Module implements Module {
     }
 
     Type rawType = parameterizedType.getRawType();
-    return rawType instanceof Class<?> rawClass && rawClass.getSimpleName().equals("MessageFrame");
+    return MessageFrame.class.equals(rawType);
   }
 
   private CustomDefinition provideMessageFrameDefinition(
