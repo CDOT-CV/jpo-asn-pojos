@@ -1,5 +1,25 @@
 # jpo-asn-pojos Release Notes
 
+## Version 2.0.0-beta2 (in progress), Jackson 3 & Java 25 build compatibility
+
+This pre-release migrates `jpo-asn-runtime`, `jpo-asn-j2735-2024`, and the generator tools from
+Jackson 2 (`com.fasterxml.jackson`) to Jackson 3 (`tools.jackson`), publishes artifacts to Maven
+Central, and updates the build toolchain (Gradle, Lombok, JaCoCo, and CI) to build with JDK 25
+while targeting Java 21 (`--release 21`) so consumers can continue running on Java 21 or newer.
+Note that upstream `usdot-jpo-ode/jpo-asn-pojos` 2.0.0 targets Java 25 bytecode directly, whereas
+CDOT's 2.0.0-beta2 keeps Java 21 bytecode compatibility and introduces the breaking Jackson 3 API
+upgrade. The `jpo-asn-jsonschema-generator` module also adds CLI regeneration of typed
+MessageFrame JSON schemas with the correct `messageId`/`value` wire-format envelope.
+
+The code was reviewed in detail within the following PRs:
+
+* [Update Sonar CI to allow for running in forks outside of usdot](https://github.com/CDOT-CV/jpo-asn-pojos/pull/36)
+* [Update to jackson 3](https://github.com/CDOT-CV/jpo-asn-pojos/pull/37)
+* [Maven central](https://github.com/CDOT-CV/jpo-asn-pojos/pull/38)
+* [Set version 2.0.0-beta2, remove SNAPSHOT](https://github.com/CDOT-CV/jpo-asn-pojos/pull/39)
+* [JDK 25 Updates (upstream)](https://github.com/usdot-jpo-ode/jpo-asn-pojos/pull/24)
+* [MessageFrame Schema Generation Fixes (upstream)](https://github.com/usdot-jpo-ode/jpo-asn-pojos/pull/25)
+
 ## Version 1.2.0, April 2026
 
 This release adds support for client applications in restricted environments that are unable to
