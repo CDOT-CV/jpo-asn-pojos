@@ -11,8 +11,11 @@ import com.networknt.schema.Schema;
 import com.networknt.schema.SchemaRegistry;
 import com.networknt.schema.SpecificationVersion;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -203,6 +206,25 @@ class MessageFrameSchemaGeneratorTest {
   }
 
   @Test
+  void committedSchemasMatchPublishedJ2735Resources() throws IOException {
+    Path generatorSchemasDir = Path.of("src/main/resources/schemas");
+    Path j2735SchemasDir = Path.of("../jpo-asn-j2735-2024/src/main/resources/schemas");
+
+    TreeSet<String> generatorFiles = listRelativeSchemaPaths(generatorSchemasDir);
+    TreeSet<String> j2735Files = listRelativeSchemaPaths(j2735SchemasDir);
+
+    assertThat("Schema file sets must match between generator and jpo-asn-j2735-2024",
+        j2735Files, equalTo(generatorFiles));
+
+    for (String relativePath : generatorFiles) {
+      JsonNode generatorSchema = MAPPER.readTree(generatorSchemasDir.resolve(relativePath).toFile());
+      JsonNode j2735Schema = MAPPER.readTree(j2735SchemasDir.resolve(relativePath).toFile());
+      assertThat("Schema drifted between modules: " + relativePath,
+          j2735Schema, equalTo(generatorSchema));
+    }
+  }
+
+  @Test
   void genericMessageFrameOneOfBranchesWrapPduInValue() throws IOException {
     JsonNode schema = MAPPER.readTree(new JsonSchemaGenerator(MessageFrame.class).generate());
     ArrayNode oneOf = (ArrayNode) schema.get("oneOf");
@@ -264,6 +286,15 @@ class MessageFrameSchemaGeneratorTest {
       List<com.networknt.schema.Error> errors = jsonSchema.validate(jsonNode);
       assertThat("Sample JSON should validate: " + resource, errors, empty());
     }
+  }
+
+  private static TreeSet<String> listRelativeSchemaPaths(Path root) throws IOException {
+    TreeSet<String> paths = new TreeSet<>();
+    try (Stream<Path> walk = Files.walk(root)) {
+      walk.filter(Files::isRegularFile)
+          .forEach(p -> paths.add(root.relativize(p).toString().replace('\\', '/')));
+    }
+    return paths;
   }
 
   private static JsonNode loadCommittedSchema(String module, String schemaFileName)
