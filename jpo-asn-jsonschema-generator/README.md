@@ -40,7 +40,7 @@ The generated schemas will be placed in the `schemas` directory.
 
 ### MessageFrame Schema Regeneration
 
-Typed `MessageFrame` schemas (e.g. `BasicSafetyMessageMessageFrame.schema.json`) are committed in [src/main/resources/schemas/](src/main/resources/schemas/). To regenerate all of them:
+Typed `MessageFrame` schemas (e.g. `BasicSafetyMessageMessageFrame.schema.json`) are committed in [src/main/resources/schemas/](src/main/resources/schemas/) and mirrored in [jpo-asn-j2735-2024/src/main/resources/schemas/](../jpo-asn-j2735-2024/src/main/resources/schemas/) for the published jar. To regenerate all of them:
 
 ```bash
 ./batch_gen_schemas.sh --message-frames
@@ -49,8 +49,10 @@ Typed `MessageFrame` schemas (e.g. `BasicSafetyMessageMessageFrame.schema.json`)
 This will:
 
 1. Generate all PDU schemas into the `schemas/` directory
-2. Copy the generic `MessageFrame` schema from `schemas/` into `src/main/resources/schemas/MessageFrame/`
-3. Generate typed MessageFrame schemas via the CLI for all committed message types
+2. Copy the generic `MessageFrame` schema from `schemas/` into both `src/main/resources/schemas/MessageFrame/` and `../jpo-asn-j2735-2024/src/main/resources/schemas/MessageFrame/`
+3. Generate typed MessageFrame schemas via the CLI for all committed message types and copy them into both `src/main/resources/schemas/` and `../jpo-asn-j2735-2024/src/main/resources/schemas/`
+
+Be sure to commit updated schema files in both modules.
 
 Previously, generating a schema directly from a typed MessageFrame class described only the PDU wrapper, such as `{ "BasicSafetyMessage": ... }`. The sequence handler inspected declared fields and missed the inherited `messageId` and `value` envelope. The serialized JSON and committed schemas already included that envelope; regenerating a typed schema required manually extracting a branch from the generic MessageFrame schema.
 
@@ -63,3 +65,5 @@ java -jar build/libs/schemagen-cli.jar \
   -m BasicSafetyMessage -p BasicSafetyMessageMessageFrame \
   -o src/main/resources/schemas/BasicSafetyMessage/BasicSafetyMessageMessageFrame.schema.json
 ```
+
+The single-schema command only writes to `src/main/resources/schemas/`; copy the updated file to the matching path under `../jpo-asn-j2735-2024/src/main/resources/schemas/` as well.
